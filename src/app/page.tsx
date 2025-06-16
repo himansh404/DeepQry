@@ -1,3 +1,4 @@
+import QnA from "@/components/ui/deep research/QnA";
 import UserInput from "@/components/ui/deep research/UserInput";
 import Image from "next/image";
 
@@ -12,7 +13,8 @@ export default function Home() {
           Enter a topic and answer a few questions to generate a comprehensive research report.
         </p>
       </div>
-      <UserInput/> 
+      <UserInput/>
+      <QnA/> 
     </main>
   );
 }
