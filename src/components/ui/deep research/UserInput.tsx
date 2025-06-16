@@ -21,6 +21,8 @@ const formSchema = z.object({
 
 const UserInput = () => {
 
+  
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -29,15 +31,23 @@ const UserInput = () => {
   })
  
   // 2. Define a submit handler.
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // Do something with the form values.
-    // ✅ This will be type-safe and validated.
-    console.log(values)
+ async function onSubmit(values: z.infer<typeof formSchema>) {
+   try{
+    const response = await fetch('/api/generate-questions', {
+      method: 'POST',
+      body: JSON.stringify({topic: values.input})
+   })
+   const data = await response.json();
+   console.log(response);
+  }
+ catch (error) {
+    console.error("Error submitting form:", error);
+}
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 flex flex-row items-center justify-center gap-4 w-[50vw]">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-row items-center justify-center gap-4 w-[50vw]">
         <FormField
           control={form.control}
           name="input"
