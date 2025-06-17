@@ -20,7 +20,7 @@ const clarifyResearchGoals = async (topic:string) => {
 
     try{
         const { object } = await generateObject({
-        model: openrouter("deepseek/deepseek-chat-v3-0324:free"),
+        model: openrouter("meta-llama/llama-4-maverick:free"),
         prompt, 
         schema: z.object({
             questions: z.array(z.string())
