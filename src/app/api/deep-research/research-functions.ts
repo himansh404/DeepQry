@@ -1,14 +1,23 @@
 import { generateObject } from "ai";
-import { ResearchState, SearchResult } from "./types";
+import { ResearchFindings, ResearchState, SearchResult } from "./types";
 import { exa, openrouter } from "./services";
 import { z } from "zod";
-import { getPlanningPrompt, PLANNING_SYSTEM_PROMPT } from "./prompts";
+import {
+  ANALYSIS_SYSTEM_PROMPT,
+  EXTRACTION_SYSTEM_PROMPT,
+  getAnalysisPrompt,
+  getExtractionPrompt,
+  getPlanningPrompt,
+  PLANNING_SYSTEM_PROMPT,
+} from "./prompts";
 import { callModel } from "./model-caller";
+import { combineFindings } from "./utils";
+import { MAX_CONTENT_CHARS, MAX_ITERATIONS, MAX_SEARCH_RESULTS, MODELS } from "./constants";
 
 export async function generateSearchQueries(researchState: ResearchState) {
   const result = await callModel(
     {
-      model: "meta-llama/llama-4-maverick:free",
+      model: MODELS.PLANNING,
       prompt: getPlanningPrompt(
         researchState.topic,
         researchState.clarificationsText
@@ -28,13 +37,10 @@ export async function generateSearchQueries(researchState: ResearchState) {
   return result;
 }
 
-
-
 export async function search(
   query: string,
-  ResearchState: ResearchState
+  researchState: ResearchState
 ): Promise<SearchResult[]> {
-
   try {
     const searchResult = await exa.searchAndContents(query, {
       type: "keyword",
@@ -63,11 +69,107 @@ export async function search(
 
     researchState.completedSteps++;
 
-    activityTracker.add("search","complete",`Found ${filteredResults.length} results for ${query}`);
-
+    // activityTracker.add(
+    //   "search",
+    //   "complete",
+    //   `Found ${filteredResults.length} results for ${query}`
+    // );
 
     return filteredResults;
   } catch (error) {
     console.error("Error during search:", error);
+  }
+}
+
+export async function extractContent(
+  content: string,
+  url: string,
+  researchState: ResearchState
+) {
+  const result = await callModel(
+    {
+      model: MODELS.EXTRACTION,
+      prompt: getExtractionPrompt(
+        content,
+        researchState.topic,
+        researchState.clarificationsText
+      ),
+      system: EXTRACTION_SYSTEM_PROMPT,
+      schema: z.object({
+        summary: z.string().describe("A comprehensive summary of the content"),
+      }),
+    },
+    researchState
+  );
+  return {
+    url,
+    summary: (result as any).summary,
+  };
+}
+export async function processSearchResults(
+  searchResults: SearchResult[],
+  researchState: ResearchState
+): Promise<ResearchFindings[]> {
+  const extractionPromises = searchResults.map((result) =>
+    extractContent(result.content, result.url, researchState)
+  );
+  const extractionResults = await Promise.allSettled(extractionPromises);
+
+  type extractionResult = { url: string, summary: string }
+
+  const newFindings= extractionResults.filter((result):result is PromiseFulfilledResult<extractionResult> => result.status === "fulfilled" && result.value!=null && result.value!==undefined).map((result)=>{
+    const { url, summary } = result.value;
+    return {
+      source: url,
+      summary
+    }
+  })
+
+  return newFindings;
+}
+
+
+export async function analyzeFindings(
+  researchState: ResearchState,
+  currentQueries: string[],
+  currentIteration: number
+){
+  try {
+    
+    const contentText = combineFindings(researchState.findings);
+
+    const result = await callModel(
+      {
+        model: MODELS.ANALYSIS,
+        prompt: getAnalysisPrompt(
+          contentText,
+          researchState.topic,
+          researchState.clarificationsText,
+          currentQueries,
+          currentIteration,
+          MAX_ITERATIONS,
+          contentText.length
+        ),
+        system: ANALYSIS_SYSTEM_PROMPT,
+        schema: z.object({
+          sufficient: z
+            .boolean()
+            .describe(
+              "Whether the collected content is sufficient for a useful report"
+            ),
+          gaps: z.array(z.string()).describe("Identified gaps in the content"),
+          queries: z
+            .array(z.string())
+            .describe(
+              "Search queries for missing informationo. Max 3 queries."
+            )
+        })
+      }, researchState)
+
+      return result;
+
+
+  } catch (error) {
+    console.error("Error during analysis:", error);
   }
 }
