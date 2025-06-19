@@ -1,33 +1,58 @@
 import { init } from "next/dist/compiled/webpack/webpack";
-import { analyzeFindings, generateSearchQueries, processSearchResults, search } from "./research-functions";
+import { analyzeFindings, generateReport, generateSearchQueries, processSearchResults, search } from "./research-functions";
 import { ResearchState } from "./types";
 import { MAX_ITERATIONS } from "./constants";
+import { createActivityTracker } from "./activity-tracker";
 
 
 export async function deepResearch(researchState:ResearchState,dataStream:any){
 
     let iteration = 0;
-    const initialQueries = await generateSearchQueries(researchState);
+
+    const activityTracker = createActivityTracker(dataStream,researchState);
+
+    const initialQueries = await generateSearchQueries(researchState,activityTracker);
 
     let currentQueries = (initialQueries as any).searchQueries
 
-    while( currentQueries && currentQueries.length > 0 && iteration<MAX_ITERATIONS){
+    
+
+    while(currentQueries && currentQueries.length > 0 && iteration<MAX_ITERATIONS){
         iteration++;
-        
-        const searchResults=currentQueries.map((query:string) => search(query, researchState));
+
+        console.log("We are running on the iteration number",iteration);
+
+        const searchResults=currentQueries.map((query:string) => search(query, researchState,activityTracker));
         const searchResultsResponses = await Promise.allSettled(searchResults);
 
-        const allSearchResults = searchResultsResponses.filter((result) => result.status === "fulfilled" && result.value.length > 0).map(result=>result.value).flat()
+        const allSearchResults = searchResultsResponses.filter((result): result is PromiseFulfilledResult<any> => result.status === "fulfilled" && result.value.length > 0).map(result=>result.value).flat()
+
+        console.log(`We got ${allSearchResults.length} search results`);
 
         // process the search results
-        const newFindings = await processSearchResults(allSearchResults, researchState);
+        const newFindings = await processSearchResults(allSearchResults, researchState,activityTracker);
+
+        console.log("Results are processed!")
 
         researchState.findings = {...researchState.findings, ...newFindings};
 
-        const analysis = await analyzeFindings(researchState, currentQueries, iteration);
+        const analysis = await analyzeFindings(researchState,activityTracker,currentQueries,iteration);
 
-        currentQueries=[]
+        console.log("Analysis Result:", analysis);
+
+        if((analysis as any).sufficient){
+            break;
+        }
+
+        currentQueries=((analysis as any).queries || []).filer((query:string)=>!currentQueries.includes(query));
     }
+    console.log("We are outside of the loop, iteration number", iteration);
 
+    // console.log("Final findings:", researchState.findings);
+
+    const report = await generateReport(researchState,activityTracker);
+    console.log("Generated report:", report);
     return initialQueries;
 }
+
+// 2.25
