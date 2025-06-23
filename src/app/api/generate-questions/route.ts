@@ -33,7 +33,6 @@ const clarifyResearchGoals = async (topic:string) => {
     }
 }
 
-
 export async function POST(req:Request){
     const {topic} = await req.json();
     console.log("Received topic:", topic);
@@ -41,14 +40,20 @@ export async function POST(req:Request){
     try {
         const questions = await clarifyResearchGoals(topic);
         console.log("Generated questions:", questions);
+        if (!questions) {
+            return NextResponse.json({
+                success: false,
+                error: "Failed to generate questions. Please try again later.",
+                questions: []
+            }, { status: 500 });
+        }
         return NextResponse.json(questions);
     } catch (error) {
         console.error("Error generating questions:", error);
         return NextResponse.json({
-        success:false,error: "Failed to generate questions. Please try again later."
-    },{status:500});
-        
-    }
-
-    
+            success: false,
+            error: "Failed to generate questions. Please try again later.",
+            questions: []
+        }, { status: 500 });
+    }  
 }

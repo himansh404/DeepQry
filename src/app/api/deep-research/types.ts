@@ -19,6 +19,7 @@ export interface ModelCallOptions<T>{
     prompt:string,
     system: string,
     schema?: z.ZodType<T>;
+    activityType?: Activity["type"]
 }
 
 export interface SearchResult{
@@ -30,7 +31,8 @@ export interface SearchResult{
 export interface Activity{
     type: 'search' | 'extract' | 'analyze' | 'generate' | 'planning';
     status: 'pending' | 'complete' | 'warning' | 'error';
-    message: string
+    message: string;
+    timestamp?: number;
 }
 
 export type ActivityTracker = {

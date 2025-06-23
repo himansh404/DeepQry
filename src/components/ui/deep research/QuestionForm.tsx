@@ -62,7 +62,7 @@ const QuestionForm = () => {
 
 
   return (
-    <Card className='w-full max-w-[90vw] sm:max-w-[80vw] xl:max-w-[50vw] shadow-none'>
+    <Card className='w-full max-w-[90vw] sm:max-w-[80vw] xl:max-w-[50vw] shadow-none bg-white/60 backdrop-blur-sm border rounded-xl border-black/10 border-solid'>
     <CardHeader className='px-4 sm:px-6'>
     <CardTitle className='text-base text-primary/50'>
         Question {currentQuestion+1} of {questions.length}
