@@ -51,6 +51,11 @@ export async function deepResearch(researchState:ResearchState,dataStream:any){
     // console.log("Final findings:", researchState.findings);
 
     const report = await generateReport(researchState,activityTracker);
+
+    dataStream.writeData({
+        type:"report",
+        content:report
+    })
     console.log("Generated report:", report);
     return initialQueries;
 }

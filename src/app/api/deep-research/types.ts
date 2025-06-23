@@ -36,3 +36,8 @@ export interface Activity{
 export type ActivityTracker = {
     add:(type: Activity['type'], status: Activity['status'], message: Activity['message'] )=>void;
 }
+
+export interface Source {
+    url: string;
+    title: string
+}

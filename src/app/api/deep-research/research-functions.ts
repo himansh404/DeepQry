@@ -219,8 +219,9 @@ export async function generateReport(researchState:ResearchState,activityTracker
     activityTracker.add("generate","complete",`Generated comprehensive report,Total tokens Used ${researchState.tokenUsed}. Research completed in ${researchState.completedSteps} steps. `); 
 
     return report;
-    
+
    } catch (error) {
     console.error("Error during report generation:", error);
    }
 }
+// 2.51
