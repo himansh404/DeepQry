@@ -7,9 +7,9 @@ export const RETRY_DELAY_MS = 1000; // It is the delay in milliseconds between r
 
 // Model names
 export const MODELS = {
-  PLANNING: "meta-llama/llama-4-maverick:free",
-  EXTRACTION: "meta-llama/llama-4-maverick:free",
-  ANALYSIS: "meta-llama/llama-4-maverick:free",
+  PLANNING: "mistralai/mistral-small-3.2-24b-instruct:free",
+  EXTRACTION: "mistralai/mistral-small-3.2-24b-instruct:free",
+  ANALYSIS: "mistralai/mistral-small-3.2-24b-instruct:free",
   REPORT: "google/gemini-2.0-flash-thinking-exp:free"
   // REPORT: "anthropic/claude-3.7-sonnet:thinking",
 }; 

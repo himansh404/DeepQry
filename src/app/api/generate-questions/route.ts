@@ -20,7 +20,7 @@ const clarifyResearchGoals = async (topic:string) => {
 
     try{
         const { object } = await generateObject({
-        model: openrouter("meta-llama/llama-4-maverick:free"),
+        model: openrouter("mistralai/mistral-small-3.2-24b-instruct:free"),
         prompt, 
         schema: z.object({
             questions: z.array(z.string())
