@@ -20,3 +20,4 @@ export const createActivityTracker = (dataStream: any, researchState: ResearchSt
         }
     }
 }
+

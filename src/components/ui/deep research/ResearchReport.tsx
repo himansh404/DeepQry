@@ -8,9 +8,9 @@ import {
   Prism as SyntaxHighlighter,
   SyntaxHighlighterProps,
 } from "react-syntax-highlighter";
+import { nightOwl } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { Download } from "lucide-react";
 import { Button } from "../button";
-import { nightOwl } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 type CodeProps = ComponentPropsWithRef<"code"> & {
   inline?: boolean;
@@ -36,7 +36,7 @@ const ResearchReport = () => {
 
   if (report.length <= 0 && isLoading) {
     return (
-      <Card className="p-4 max-w-[50vw] px-4 py-2 shadow-none bg-white/60 backdrop-blur-sm border rounded-xl border-black/10 border-solid">
+      <Card className="p-4 max-w-[50vw] bg-white/60 border px-4 py-2 rounded-xl">
         <div className="flex flex-col items-center justify-center space-y-4 p-8">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           <p className="text-sm text-muted-foreground">
@@ -52,7 +52,8 @@ const ResearchReport = () => {
   return (
     <Card
       className="max-w-[90vw] xl:max-w-[60vw] relative px-4 py-6 rounded-xl border-black/10 border-solid shadow-none p-6
-     bg-white/60 backdrop-blur-xl border antialiased"
+     bg-white/60 backdrop-blur-xl border antialiased
+    "
     >
       <div className="flex justify-end gap-2 mb-4 absolute top-4 right-4">
         <Button

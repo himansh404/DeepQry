@@ -1,29 +1,29 @@
 "use client"
-
-import { useEffect, useState } from "react"
-import { Card } from "@/components/ui/card"
+import { useEffect, useRef, useState } from "react"
 import { useDeepResearchStore } from "@/store/deepResearch"
 
 function ResearchTimer() {
   const { report, isCompleted, activities } = useDeepResearchStore()
   const [elapsedTime, setElapsedTime] = useState(0)
+  const timerRef = useRef<NodeJS.Timeout | null>(null)
+  const startTimeRef = useRef<number | null>(null)
 
+  // Start timer at first activity, stop at report
   useEffect(() => {
-    // Reset elapsed time when activities are reset
-    if (activities.length <= 0) {
-      setElapsedTime(0);
-      return;
+    if (activities.length > 0 && startTimeRef.current === null) {
+      startTimeRef.current = Date.now()
+      timerRef.current = setInterval(() => {
+        setElapsedTime(Date.now() - (startTimeRef.current || 0))
+      }, 100)
     }
-    
-    if (report.length > 10) return;
-    
-    const startTime = Date.now()
-    const timer = setInterval(() => {
-      setElapsedTime(Date.now() - startTime)
-    }, 16)
-
-    return () => clearInterval(timer)
-  }, [report, isCompleted, activities])
+    if (report && report.length > 0 && timerRef.current) {
+      clearInterval(timerRef.current)
+      timerRef.current = null
+    }
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current)
+    }
+  }, [activities.length, report])
 
   if (activities.length <= 0) return null
 
@@ -31,11 +31,9 @@ function ResearchTimer() {
   const milliseconds = elapsedTime % 1000
 
   return (
-    <Card className="p-2 bg-white/60 backdrop-blur-sm border border-black/10 border-solid shadow-none rounded">
-      <p className="text-sm text-muted-foreground">
-        Time elapsed: <span className="font-mono min-w-[55px] inline-block">{seconds > 60 ? `${Math.floor(seconds / 60)}m ${seconds % 60 > 0 ? `${(seconds % 60).toString().padStart(2, '0')}s` : ''}` : `${seconds}.${milliseconds.toString().padStart(3, '0')}s`}</span>
-      </p>
-    </Card>
+    <div>
+      Time elapsed: {seconds > 60 ? `${Math.floor(seconds / 60)}m ${seconds % 60 > 0 ? `${(seconds % 60).toString().padStart(2, '0')}s` : ''}` : `${seconds}.${milliseconds.toString().padStart(3, '0')}s`}
+    </div>
   )
-} 
+}
 export default ResearchTimer
