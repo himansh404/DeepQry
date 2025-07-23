@@ -5,8 +5,9 @@ import { auth } from "@clerk/nextjs/server";
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string } }
+  context: any
 ) {
+  const { params } = context;
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
