@@ -18,7 +18,7 @@ const placeholders = [
 ];
 
 const UserInput = () => {
-  const { setQuestions, setTopic, isLoading, setIsLoading } = useDeepResearchStore();
+  const { setQuestions, setTopic, setIsLoading } = useDeepResearchStore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -61,10 +61,7 @@ const UserInput = () => {
 
   return (
     <div className="flex justify-center items-center min-h-[120px] w-full">
-      <div
-        className="w-full max-w-3xl mx-auto"
-        // max-w-3xl makes it longer, remove bg, border, and padding for subtle look
-      >
+      <div className="w-full max-w-3xl mx-auto">
         <PlaceholdersAndVanishInput
           placeholders={placeholders}
           onChange={handleInputChange}
@@ -74,5 +71,3 @@ const UserInput = () => {
     </div>
   );
 };
-
-export default UserInput;

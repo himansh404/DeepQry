@@ -1,5 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
+import Image from "next/image";
 
 const testimonials = [
   {
@@ -72,7 +73,7 @@ export default function Testimonials() {
               alignItems: "center",
             }}
           >
-            <img
+            <Image
               src={t.avatar}
               alt={t.name}
               style={{

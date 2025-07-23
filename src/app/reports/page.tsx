@@ -1,6 +1,6 @@
 "use client";
+import { useUser,SignInButton } from "@clerk/nextjs";
 import { useEffect, useRef, useState } from "react";
-import { useUser, SignedIn, SignedOut, SignInButton } from "@clerk/nextjs";
 import Navbar from "@/components/Navbar";
 import { GridBackground } from "@/components/ui/GridBackground";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,43 @@ type Report = {
 export default function ReportsPage() {
 
 const { isSignedIn } = useUser();
+
+  
+  const [reports, setReports] = useState<Report[]>([]);
+  const [selected, setSelected] = useState<Report | null>(null);
+  const [loading, setLoading] = useState(false);
+  const tableRef = useRef<HTMLTableSectionElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+   useEffect(() => {
+    fetch("/api/reports")
+      .then((res) => res.json())
+      .then((data) => setReports(data));
+  }, []);
+
+    // Animate table rows with GSAP
+  useEffect(() => {
+    if (tableRef.current) {
+      gsap.fromTo(
+        tableRef.current.querySelectorAll("tr"),
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, stagger: 0.07, duration: 0.7, ease: "power3.out" }
+      );
+    }
+  }, [reports]);
+
+  // Animate modal pop-in
+  useEffect(() => {
+    if (selected && modalRef.current) {
+      gsap.fromTo(
+        modalRef.current,
+        { opacity: 0, scale: 0.96, y: 40 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "power3.out" }
+      );
+    }
+  }, [selected]);
+
+
 
   if (!isSignedIn) {
     return (
@@ -63,39 +100,9 @@ const { isSignedIn } = useUser();
   }
 
 
-  const [reports, setReports] = useState<Report[]>([]);
-  const [selected, setSelected] = useState<Report | null>(null);
-  const [loading, setLoading] = useState(false);
-  const tableRef = useRef<HTMLTableSectionElement>(null);
-  const modalRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    fetch("/api/reports")
-      .then((res) => res.json())
-      .then((data) => setReports(data));
-  }, []);
+ 
 
-  // Animate table rows with GSAP
-  useEffect(() => {
-    if (tableRef.current) {
-      gsap.fromTo(
-        tableRef.current.querySelectorAll("tr"),
-        { opacity: 0, y: 40 },
-        { opacity: 1, y: 0, stagger: 0.07, duration: 0.7, ease: "power3.out" }
-      );
-    }
-  }, [reports]);
-
-  // Animate modal pop-in
-  useEffect(() => {
-    if (selected && modalRef.current) {
-      gsap.fromTo(
-        modalRef.current,
-        { opacity: 0, scale: 0.96, y: 40 },
-        { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "power3.out" }
-      );
-    }
-  }, [selected]);
 
   const handleDelete = async (id: string) => {
     setLoading(true);
