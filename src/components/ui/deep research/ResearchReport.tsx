@@ -1,5 +1,6 @@
 "use client";
 import { useDeepResearchStore } from "@/store/deepResearch";
+import SaveReportButton from "@/components/SaveReportButton";
 import React, { ComponentPropsWithRef } from "react";
 import { Card } from "../card";
 import Markdown from "react-markdown";
@@ -49,6 +50,8 @@ const ResearchReport = () => {
 
   if (report.length <= 0) return null;
 
+  const reportContent = report.split("<report>")[1]?.split("</report>")[0] || report;
+
   return (
     <Card
       className="max-w-[90vw] xl:max-w-[60vw] relative px-4 py-6 rounded-xl border-black/10 border-solid shadow-none p-6
@@ -92,8 +95,17 @@ const ResearchReport = () => {
             },
           }}
         >
-          {report.split("<report>")[1].split("</report>")[0]}
+          {reportContent}
         </Markdown>
+      </div>
+
+      {/* Save Report Button */}
+      <div className="flex justify-center mt-6">
+        <SaveReportButton
+          topic={topic}
+          clarifications={[]} // No clarifications in your store
+          report={reportContent}
+        />
       </div>
     </Card>
   );
