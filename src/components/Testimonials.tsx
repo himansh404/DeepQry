@@ -76,9 +76,9 @@ export default function Testimonials() {
             <Image
               src={t.avatar}
               alt={t.name}
+              width={64}
+              height={64}
               style={{
-                width: 64,
-                height: 64,
                 borderRadius: "50%",
                 marginBottom: 16,
                 objectFit: "cover",
